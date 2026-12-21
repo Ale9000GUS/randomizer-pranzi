@@ -1,12 +1,12 @@
-const CACHE_NAME = 'randomizer-pranzi-v2';
+const CACHE_NAME = 'randomizer-pranzi-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-192.png',
-  './icon-maskable-512.png'
+  './manifest.json?v=3',
+  './icon-192.png?v=3',
+  './icon-512.png?v=3',
+  './icon-maskable-192.png?v=3',
+  './icon-maskable-512.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {
