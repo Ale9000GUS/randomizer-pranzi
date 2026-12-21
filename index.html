@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#059669">
+    <title>Randomizer Pranzi (Target 1800 kcal)</title>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen pb-24 sm:pb-8 selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Contenitore Principale -->
+    <div class="max-w-6xl mx-auto px-3.5 py-4 sm:px-6 lg:px-8 space-y-5">
+
+        <!-- Header & Navigazione Desktop (4 Tab) -->
+        <header class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Randomizer Pranzi</h1>
+                        <p class="text-xs sm:text-sm text-slate-500">Target 1800 kcal/giorno • Lun–Ven • Base 80g</p>
+                    </div>
+                </div>
+
+                <!-- Navigazione Desktop (visibile da sm in su) -->
+                <nav class="hidden sm:inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="tablist">
+                    <button id="dtab-btn-plan" onclick="switchTab('plan')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition">
+                        Piano
+                    </button>
+                    <button id="dtab-btn-saved" onclick="switchTab('saved')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition inline-flex items-center gap-1.5">
+                        <span>Salvate</span>
+                        <span id="dtab-saved-badge" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700">0</span>
+                    </button>
+                    <button id="dtab-btn-shopping" onclick="switchTab('shopping')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition">
+                        Spesa
+                    </button>
+                    <button id="dtab-btn-dishes" onclick="switchTab('dishes')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition">
+                        Pasti
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             TAB 1: PIANO SETTIMANALE
+             ========================================== -->
+        <main id="tab-plan" class="space-y-5">
+            <!-- Controlli Estrazione + Dashboard Media Kcal -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Box Modalità, Azioni Principali e Regole -->
+                <div class="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3.5">
+                    <!-- Switch Modalità -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
+                            <button id="mode-btn-mixed" onclick="setMode('mixed')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                                Settimana Mista
+                            </button>
+                            <button id="mode-btn-whole" onclick="setMode('whole')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                                Settimana Intera (1–10)
+                            </button>
+                        </div>
+
+                        <!-- Selettore manuale settimana (visibile solo in modalità Intera) -->
+                        <div id="whole-week-selector-wrap" class="hidden items-center gap-2">
+                            <select id="whole-week-select" onchange="selectWholeWeek(parseInt(this.value, 10))" class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer">
+                                <option value="1">Settimana 1</option>
+                                <option value="2">Settimana 2</option>
+                                <option value="3">Settimana 3</option>
+                                <option value="4">Settimana 4</option>
+                                <option value="5">Settimana 5</option>
+                                <option value="6">Settimana 6</option>
+                                <option value="7">Settimana 7</option>
+                                <option value="8">Settimana 8</option>
+                                <option value="9">Settimana 9</option>
+                                <option value="10">Settimana 10</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pulsante Estrazione Principale -->
+                    <button id="btn-randomize-all" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold shadow-md shadow-emerald-600/20 transition active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span id="btn-randomize-label">Genera Settimana</span>
+                    </button>
+
+                    <!-- Azioni Rapide: Salva settimana & Copia piano -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btn-open-save-modal" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.98]">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                            </svg>
+                            Salva settimana
+                        </button>
+                        <button id="btn-copy-current-plan" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold transition active:scale-[0.98]">
+                            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                            Copia piano
+                        </button>
+                    </div>
+
+                    <!-- Opzioni Settimana Mista -->
+                    <div id="mixed-options-wrap" class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="opt-alternate" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span class="text-xs font-medium text-slate-700">Alterna basi</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="opt-no-two-rich" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span class="text-xs font-medium text-slate-700">Evita 2 ricchi di fila</span>
+                        </label>
+                    </div>
+
+                    <!-- Info Settimana Intera -->
+                    <div id="whole-info-wrap" class="hidden items-center justify-between text-xs text-slate-500 pt-0.5">
+                        <span id="whole-week-badge" class="font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">Settimana 1 attiva</span>
+                        <span>Estrae 1–10 senza ripetere l'ultima</span>
+                    </div>
+                </div>
+
+                <!-- Dashboard Compatta Media Kcal -->
+                <div class="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Media giornaliera (Lun–Ven)</span>
+                            <div class="flex items-baseline gap-2 mt-0.5">
+                                <span id="avg-kcal-value" class="text-3xl font-extrabold tracking-tight text-slate-900">0</span>
+                                <span class="text-sm font-medium text-slate-500">/ 1800 kcal</span>
+                            </div>
+                        </div>
+                        <span id="avg-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border">
+                            In target
+                        </span>
+                    </div>
+
+                    <!-- Barra Progresso -->
+                    <div class="space-y-2.5">
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                            <div id="avg-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span>Colazione ~530 + Pranzo (80g) + Cena</span>
+                            <div class="flex items-center gap-1.5 font-semibold">
+                                <span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200/80">Pasta: <strong id="count-pasta">0</strong></span>
+                                <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/80">Riso: <strong id="count-riso">0</strong></span>
+                                <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200/80">Cous: <strong id="count-cous">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Griglia 5 Giorni (Lunedì - Venerdì) -->
+            <section id="days-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Popolato via JS -->
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 2: SETTIMANE SALVATE & BACKUP
+             ========================================== -->
+        <main id="tab-saved" class="hidden space-y-5">
+            <!-- Header Archivio -->
+            <section class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Archivio Settimane Salvate</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Ricarica una settimana nel piano attivo, copiala per WhatsApp/Note o scaricala in .txt.</p>
+                </div>
+                <button onclick="openSaveModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                    Salva settimana corrente
+                </button>
+            </section>
+
+            <!-- Lista Settimane Salvate -->
+            <section id="saved-weeks-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Popolato via JS -->
+            </section>
+
+            <!-- Sezione Compatta Backup Dati (.json) -->
+            <section class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                            </svg>
+                            Backup dati
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Esporta o ripristina in un unico file JSON tutte le settimane salvate, i pasti personalizzati e le esclusioni.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Esporta backup (.json)
+                        </button>
+                        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Importa backup (.json)
+                            <input type="file" id="input-import-json" accept="application/json,.json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 3: LISTA DELLA SPESA (CATEGORIZZATA)
+             ========================================== -->
+        <main id="tab-shopping" class="hidden space-y-5">
+            <section class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            Lista della Spesa Settimanale
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Aggregata dalla settimana attiva nel Piano (basi da 80g a porzione).</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-clear-checks" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95">
+                            Azzera spunte
+                        </button>
+                        <button id="btn-copy-list" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                            Copia lista
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Categorie Spesa -->
+                <div id="shopping-categories-container" class="space-y-5">
+                    <!-- Popolato via JS -->
+                </div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 4: GESTIONE PASTI
+             ========================================== -->
+        <main id="tab-dishes" class="hidden space-y-5">
+            <!-- Barra Superiore Gestione Pasti -->
+            <section class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Gestione Pasti (<span id="dishes-total-count">50</span>)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Attiva o escludi piatti, scegli il formato pasta o aggiungi ricette personalizzate.</p>
+                    </div>
+                    <button id="btn-toggle-add-form" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Aggiungi nuovo pasto
+                    </button>
+                </div>
+
+                <!-- Form Aggiungi Nuovo Pasto (richiudibile) -->
+                <form id="add-dish-form" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-emerald-800">Nuovo Pasto Personalizzato</h3>
+                        <button type="button" id="btn-cancel-add" class="text-xs font-medium text-slate-500 hover:text-slate-800">Chiudi</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome del piatto *</label>
+                            <input type="text" id="new-name" required placeholder="es. Fusilli zucchine e gamberi" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Base *</label>
+                            <select id="new-base" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="Pasta">Pasta</option>
+                                <option value="Riso">Riso</option>
+                                <option value="Cous cous">Cous cous</option>
+                            </select>
+                        </div>
+                        <div id="new-pasta-shape-wrap" class="sm:col-span-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Formato pasta *</label>
+                            <select id="new-pasta-shape" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="Spaghetti">Spaghetti</option>
+                                <option value="Gramigna">Gramigna</option>
+                                <option value="Maccheroni">Maccheroni</option>
+                                <option value="Mini penne">Mini penne</option>
+                                <option value="Fusilli">Fusilli</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ingredienti (separati da virgola) *</label>
+                            <input type="text" id="new-ingredients" required placeholder="es. zucchine, gamberetti, olio EVO, limone" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kcal stimate *</label>
+                            <input type="number" id="new-kcal" required min="250" max="1200" value="600" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fascia calorica *</label>
+                            <select id="new-fascia" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="Leggero">Leggero</option>
+                                <option value="Medio">Medio</option>
+                                <option value="Ricco">Ricco</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
+                            Salva nel pool
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Filtri Avanzati e Ricerca -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100">
+                    <div class="md:col-span-4 relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="dish-search" placeholder="Cerca piatto o ingrediente..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500">
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="filter-base" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500">
+                            <option value="Tutti">Base: Tutte</option>
+                            <option value="Pasta">Base: Pasta</option>
+                            <option value="Riso">Base: Riso</option>
+                            <option value="Cous cous">Base: Cous cous</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="filter-week" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500">
+                            <option value="Tutte">Settimana: Tutte</option>
+                            <option value="1">Settimana 1</option>
+                            <option value="2">Settimana 2</option>
+                            <option value="3">Settimana 3</option>
+                            <option value="4">Settimana 4</option>
+                            <option value="5">Settimana 5</option>
+                            <option value="6">Settimana 6</option>
+                            <option value="7">Settimana 7</option>
+                            <option value="8">Settimana 8</option>
+                            <option value="9">Settimana 9</option>
+                            <option value="10">Settimana 10</option>
+                            <option value="custom">Personalizzati</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <select id="filter-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500">
+                            <option value="Tutti">Stato: Tutti</option>
+                            <option value="Attivi">Attivi</option>
+                            <option value="Esclusi">Esclusi</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lista Piatti -->
+            <section id="dishes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Popolato via JS -->
+            </section>
+
+            <!-- Footer Discreto Ripristino Predefiniti -->
+            <div class="flex justify-end pt-2">
+                <div class="flex items-center gap-2">
+                    <button id="btn-reset-ask" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600 underline underline-offset-2 transition">
+                        Ripristina 50 piatti predefiniti
+                    </button>
+                    <div id="reset-confirm-box" class="hidden items-center gap-2 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">
+                        <span class="text-xs font-medium text-rose-800">Ripristinare i 50 piatti originali?</span>
+                        <button id="btn-reset-yes" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Sì, ripristina</button>
+                        <button id="btn-reset-no" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium">Annulla</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ==========================================
+         BARRA TAB FISSA IN BASSO SU MOBILE
+         ========================================== -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-1.5 pb-2 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+        <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+            <button id="mtab-btn-plan" onclick="switchTab('plan')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Piano</span>
+            </button>
+            <button id="mtab-btn-saved" onclick="switchTab('saved')" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+                <span id="mtab-saved-badge" class="absolute top-0.5 right-3 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white flex items-center justify-center">0</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Salvate</span>
+            </button>
+            <button id="mtab-btn-shopping" onclick="switchTab('shopping')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span>Spesa</span>
+            </button>
+            <button id="mtab-btn-dishes" onclick="switchTab('dishes')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span>Pasti</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         MODALE SALVA SETTIMANA
+         ========================================== -->
+    <div id="save-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Salva Settimana</h3>
+                <button type="button" onclick="closeSaveModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="save-week-form" class="space-y-4">
+                <div>
+                    <label for="save-week-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Nome della settimana</label>
+                    <input type="text" id="save-week-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                </div>
+                <p class="text-xs text-slate-500">Verrà salvato uno snapshot completo dei 5 giorni (piatti, formati pasta, ingredienti, cene e media kcal).</p>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeSaveModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">Annulla</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">Salva ora</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification con pulsante opzionale "Annulla" -->
+    <div id="toast" class="fixed bottom-20 sm:bottom-5 right-4 left-4 sm:left-auto z-50 transform translate-y-28 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl flex items-center justify-between gap-4 max-w-md ml-auto pointer-events-auto">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="toast-message">Operazione completata</span>
+            </div>
+            <button id="toast-undo-btn" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition shrink-0">
+                Annulla
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================
+         * CONFIGURAZIONE E DATABASE 50 PASTI (SETT. 1-10)
+         * ==========================================
+         */
+        const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
+        const PASTA_SHAPES = ['Spaghetti', 'Gramigna', 'Maccheroni', 'Mini penne', 'Fusilli'];
+        const BREAKFAST_KCAL = 530;
+        const DINNER_LIGHT_KCAL = 380;
+        const DINNER_RICH_KCAL = 700;
+        const TARGET_KCAL = 1800;
+        const STORAGE_KEY = 'randomizer_pranzi_v4_pwa';
+
+        const DEFAULT_DISHES = [
+            // Settimana 1
+            { id: 'd1', week: 1, name: 'Pasta al ragù classico', base: 'Pasta', pastaShape: 'Maccheroni', kcal: 690, fascia: 'Medio', ingredients: ['macinato misto', 'passata di pomodoro', 'soffritto', 'parmigiano'], active: true },
+            { id: 'd2', week: 1, name: 'Riso basmati con pollo al curry', base: 'Riso', pastaShape: null, kcal: 580, fascia: 'Leggero', ingredients: ['riso basmati', 'petto di pollo a cubetti', 'zucchine', 'curry', 'yogurt greco o latte di cocco'], active: true },
+            { id: 'd3', week: 1, name: 'Pasta tonno, pomodorini e olive', base: 'Pasta', pastaShape: 'Mini penne', kcal: 570, fascia: 'Leggero', ingredients: ["tonno sott'olio", 'pomodorini', 'olive taggiasche', 'capperi'], active: true },
+            { id: 'd4', week: 1, name: 'Cous cous mediterraneo', base: 'Cous cous', pastaShape: null, kcal: 640, fascia: 'Medio', ingredients: ['cous cous', 'ceci', 'peperoni saltati', 'feta a cubetti', 'pomodorini'], active: true },
+            { id: 'd5', week: 1, name: 'Pasta salmone e zucchine', base: 'Pasta', pastaShape: 'Fusilli', kcal: 680, fascia: 'Medio', ingredients: ['salmone affumicato', 'zucchine a rondelle', 'formaggio spalmabile'], active: true },
+
+            // Settimana 2
+            { id: 'd6', week: 2, name: 'Pasta pesto, pomodorini e mozzarella', base: 'Pasta', pastaShape: 'Fusilli', kcal: 740, fascia: 'Ricco', ingredients: ['pesto genovese', 'pomodorini freschi', 'bocconcini di mozzarella'], active: true },
+            { id: 'd7', week: 2, name: 'Riso alla cantonese', base: 'Riso', pastaShape: null, kcal: 640, fascia: 'Medio', ingredients: ['riso basmati o ribe', 'uova strapazzate', 'prosciutto cotto a cubetti', 'piselli', 'salsa di soia'], active: true },
+            { id: 'd8', week: 2, name: 'Pasta salsiccia e funghi', base: 'Pasta', pastaShape: 'Gramigna', kcal: 740, fascia: 'Ricco', ingredients: ['salsiccia sbriciolata', 'funghi champignon o misti', 'aglio', 'parmigiano'], active: true },
+            { id: 'd9', week: 2, name: 'Riso gamberetti e zafferano', base: 'Riso', pastaShape: null, kcal: 540, fascia: 'Leggero', ingredients: ['riso', 'gamberetti', 'zucchine o piselli', 'zafferano', 'scorza di limone'], active: true },
+            { id: 'd10', week: 2, name: 'Cous cous con pollo e verdure', base: 'Cous cous', pastaShape: null, kcal: 560, fascia: 'Leggero', ingredients: ['cous cous', 'straccetti di pollo', 'carote', 'zucchine', 'salsa di soia o olio e limone'], active: true },
+
+            // Settimana 3
+            { id: 'd11', week: 3, name: 'Pasta con pancetta e cipolla', base: 'Pasta', pastaShape: 'Maccheroni', kcal: 730, fascia: 'Ricco', ingredients: ['pancetta a cubetti', 'cipolla stufata', 'passata di pomodoro', 'pepe nero', 'parmigiano'], active: true },
+            { id: 'd12', week: 3, name: 'Riso con fagioli alla messicana', base: 'Riso', pastaShape: null, kcal: 570, fascia: 'Leggero', ingredients: ['riso basmati', 'fagioli alla messicana', 'mais dolce', 'cipolla a fettine sottili', 'paprika o peperoncino'], active: true },
+            { id: 'd13', week: 3, name: 'Cous cous con sgombro e pomodorini', base: 'Cous cous', pastaShape: null, kcal: 580, fascia: 'Leggero', ingredients: ['cous cous', 'sgombro in scatola', 'pomodorini freschi', 'olive nere', 'scorza di limone', 'prezzemolo'], active: true },
+            { id: 'd14', week: 3, name: 'Pasta con zucchine ed Emmental filante', base: 'Pasta', pastaShape: 'Mini penne', kcal: 720, fascia: 'Ricco', ingredients: ['zucchine a cubetti', 'fettine di Emmental', 'prosciutto cotto a cubetti', 'pepe nero'], active: true },
+            { id: 'd15', week: 3, name: 'Riso con straccetti di manzo, cipolla e carote', base: 'Riso', pastaShape: null, kcal: 590, fascia: 'Leggero', ingredients: ['riso basmati', 'straccetti di manzo', 'cipolla', 'carote a julienne', 'salsa di soia o olio EVO'], active: true },
+
+            // Settimana 4
+            { id: 'd16', week: 4, name: 'Gramigna con salsiccia e pomodoro', base: 'Pasta', pastaShape: 'Gramigna', kcal: 730, fascia: 'Ricco', ingredients: ['salsiccia sgranata', 'passata di pomodoro', 'cipolla', 'parmigiano'], active: true },
+            { id: 'd17', week: 4, name: 'Riso basmati con tacchino e peperoni', base: 'Riso', pastaShape: null, kcal: 550, fascia: 'Leggero', ingredients: ['riso basmati', 'straccetti di tacchino', 'peperoni a listarelle', 'paprika dolce', 'olio EVO'], active: true },
+            { id: 'd18', week: 4, name: 'Spaghetti aglio, olio, peperoncino e tonno', base: 'Pasta', pastaShape: 'Spaghetti', kcal: 580, fascia: 'Leggero', ingredients: ['tonno sgocciolato', 'aglio', 'peperoncino', 'prezzemolo', 'pangrattato tostato'], active: true },
+            { id: 'd19', week: 4, name: 'Cous cous con gamberetti e zucchine', base: 'Cous cous', pastaShape: null, kcal: 540, fascia: 'Leggero', ingredients: ['cous cous', 'gamberetti', 'zucchine a cubetti', 'pomodorini', 'succo di limone'], active: true },
+            { id: 'd20', week: 4, name: 'Fusilli ricotta, spinaci e noci', base: 'Pasta', pastaShape: 'Fusilli', kcal: 660, fascia: 'Medio', ingredients: ['ricotta vaccina', 'spinaci saltati', 'gherigli di noce', 'noce moscata'], active: true },
+
+            // Settimana 5
+            { id: 'd21', week: 5, name: "Mini penne all'arrabbiata con mozzarella", base: 'Pasta', pastaShape: 'Mini penne', kcal: 670, fascia: 'Medio', ingredients: ['passata di pomodoro', 'aglio', 'peperoncino', 'mozzarella a cubetti', 'basilico'], active: true },
+            { id: 'd22', week: 5, name: 'Riso con piselli e prosciutto cotto', base: 'Riso', pastaShape: null, kcal: 570, fascia: 'Leggero', ingredients: ['riso ribe o basmati', 'piselli', 'prosciutto cotto a cubetti', 'cipolla', 'parmigiano'], active: true },
+            { id: 'd23', week: 5, name: 'Maccheroni con zucchine e speck', base: 'Pasta', pastaShape: 'Maccheroni', kcal: 680, fascia: 'Medio', ingredients: ['speck a listarelle', 'zucchine a rondelle', 'formaggio spalmabile leggero', 'pepe nero'], active: true },
+            { id: 'd24', week: 5, name: 'Riso stile poke al salmone', base: 'Riso', pastaShape: null, kcal: 670, fascia: 'Medio', ingredients: ['riso basmati', 'salmone affumicato o scottato', 'avocado', 'cetrioli', 'semi di sesamo', 'salsa di soia'], active: true },
+            { id: 'd25', week: 5, name: 'Spaghetti con vongole (o cozze) e pomodorini', base: 'Pasta', pastaShape: 'Spaghetti', kcal: 550, fascia: 'Leggero', ingredients: ['vongole o cozze', 'pomodorini', 'aglio', 'prezzemolo'], active: true },
+
+            // Settimana 6
+            { id: 'd26', week: 6, name: 'Fusilli con crema di zucchine e pollo', base: 'Pasta', pastaShape: 'Fusilli', kcal: 610, fascia: 'Leggero', ingredients: ['zucchine frullate con basilico e mandorle', 'straccetti di pollo', 'parmigiano'], active: true },
+            { id: 'd27', week: 6, name: 'Riso basmati con pollo in agrodolce', base: 'Riso', pastaShape: null, kcal: 590, fascia: 'Leggero', ingredients: ['riso basmati', 'petto di pollo a cubetti', 'peperoni', 'carote', 'salsa di soia', 'miele e aceto'], active: true },
+            { id: 'd28', week: 6, name: 'Mini penne fredde bresaola, rucola e grana', base: 'Pasta', pastaShape: 'Mini penne', kcal: 570, fascia: 'Leggero', ingredients: ['bresaola a striscioline', 'rucola', 'scaglie di grana', 'pomodorini'], active: true },
+            { id: 'd29', week: 6, name: 'Cous cous con tonno, mais e fagiolini', base: 'Cous cous', pastaShape: null, kcal: 560, fascia: 'Leggero', ingredients: ['cous cous', 'tonno sgocciolato', 'mais dolce', 'fagiolini lessati', 'olio e limone'], active: true },
+            { id: 'd30', week: 6, name: 'Maccheroni alla norma leggera', base: 'Pasta', pastaShape: 'Maccheroni', kcal: 610, fascia: 'Medio', ingredients: ['melanzane a cubetti', 'passata di pomodoro', 'ricotta salata', 'basilico'], active: true },
+
+            // Settimana 7
+            { id: 'd31', week: 7, name: 'Spaghetti alla carbonara', base: 'Pasta', pastaShape: 'Spaghetti', kcal: 750, fascia: 'Ricco', ingredients: ['guanciale o pancetta', 'uova', 'pecorino o parmigiano', 'pepe nero'], active: true },
+            { id: 'd32', week: 7, name: 'Riso con lenticchie e carote', base: 'Riso', pastaShape: null, kcal: 560, fascia: 'Leggero', ingredients: ['riso basmati o ribe', 'lenticchie in scatola', 'carote', 'concentrato di pomodoro', 'rosmarino'], active: true },
+            { id: 'd33', week: 7, name: 'Gramigna prosciutto cotto e piselli', base: 'Pasta', pastaShape: 'Gramigna', kcal: 680, fascia: 'Medio', ingredients: ['prosciutto cotto a cubetti', 'piselli', 'panna leggera o formaggio spalmabile', 'parmigiano'], active: true },
+            { id: 'd34', week: 7, name: 'Cous cous con tacchino alla curcuma', base: 'Cous cous', pastaShape: null, kcal: 550, fascia: 'Leggero', ingredients: ['cous cous', 'petto di tacchino a cubetti', 'zucchine', 'curcuma', 'yogurt greco'], active: true },
+            { id: 'd35', week: 7, name: 'Fusilli con pesce spada e pomodorini', base: 'Pasta', pastaShape: 'Fusilli', kcal: 580, fascia: 'Leggero', ingredients: ['pesce spada a cubetti', 'pomodorini', 'olive taggiasche', 'origano'], active: true },
+
+            // Settimana 8
+            { id: 'd36', week: 8, name: 'Maccheroni alla boscaiola in bianco', base: 'Pasta', pastaShape: 'Maccheroni', kcal: 690, fascia: 'Medio', ingredients: ['funghi champignon', 'piselli', 'prosciutto cotto o pancetta', 'parmigiano'], active: true },
+            { id: 'd37', week: 8, name: 'Riso basmati con manzo e broccoli', base: 'Riso', pastaShape: null, kcal: 580, fascia: 'Leggero', ingredients: ['riso basmati', 'straccetti di manzo', 'cimette di broccoli', 'aglio', 'salsa di soia', 'zenzero'], active: true },
+            { id: 'd38', week: 8, name: 'Spaghetti pomodoro fresco e ricotta', base: 'Pasta', pastaShape: 'Spaghetti', kcal: 590, fascia: 'Leggero', ingredients: ['pomodorini datterini', 'basilico', 'ricotta fresca o stracciatella', 'olio EVO'], active: true },
+            { id: 'd39', week: 8, name: 'Riso alla greca', base: 'Riso', pastaShape: null, kcal: 610, fascia: 'Medio', ingredients: ['riso basmati', 'feta a cubetti', 'cetrioli', 'pomodorini', 'olive nere', 'origano'], active: true },
+            { id: 'd40', week: 8, name: 'Mini penne con sgombro, limone e zucchine', base: 'Pasta', pastaShape: 'Mini penne', kcal: 580, fascia: 'Leggero', ingredients: ['filetti di sgombro', 'zucchine grattugiate', 'scorza di limone', 'pepe nero'], active: true },
+
+            // Settimana 9
+            { id: 'd41', week: 9, name: 'Fusilli al ragù bianco di tacchino', base: 'Pasta', pastaShape: 'Fusilli', kcal: 610, fascia: 'Leggero', ingredients: ['macinato di tacchino', 'carote', 'cipolla', 'rosmarino', 'parmigiano'], active: true },
+            { id: 'd42', week: 9, name: 'Riso con gamberetti, piselli e curry', base: 'Riso', pastaShape: null, kcal: 580, fascia: 'Leggero', ingredients: ['riso basmati', 'gamberetti', 'piselli', 'curry delicato', 'yogurt greco o latte di cocco'], active: true },
+            { id: 'd43', week: 9, name: 'Maccheroni cacio, pepe e zucchine', base: 'Pasta', pastaShape: 'Maccheroni', kcal: 680, fascia: 'Medio', ingredients: ['pecorino o parmigiano', 'pepe nero', 'zucchine a rondelle dorate'], active: true },
+            { id: 'd44', week: 9, name: 'Cous cous con ceci, pollo e pomodorini', base: 'Cous cous', pastaShape: null, kcal: 600, fascia: 'Leggero', ingredients: ['cous cous', 'petto di pollo alla piastra', 'ceci precotti', 'pomodorini', 'paprika', 'prezzemolo'], active: true },
+            { id: 'd45', week: 9, name: 'Spaghetti con calamari e pomodorini', base: 'Pasta', pastaShape: 'Spaghetti', kcal: 560, fascia: 'Leggero', ingredients: ['anelli di calamari', 'pomodorini', 'aglio', 'prezzemolo', 'peperoncino'], active: true },
+
+            // Settimana 10
+            { id: 'd46', week: 10, name: 'Mini penne pesto, tonno e pomodorini', base: 'Pasta', pastaShape: 'Mini penne', kcal: 690, fascia: 'Medio', ingredients: ['pesto genovese', 'tonno sgocciolato', 'pomodorini freschi'], active: true },
+            { id: 'd47', week: 10, name: 'Riso con uova strapazzate, zucchine e curcuma', base: 'Riso', pastaShape: null, kcal: 570, fascia: 'Leggero', ingredients: ['riso basmati', 'uova strapazzate', 'zucchine a dadini', 'cipolla', 'curcuma', 'salsa di soia'], active: true },
+            { id: 'd48', week: 10, name: 'Gramigna con crema di peperoni e ricotta', base: 'Pasta', pastaShape: 'Gramigna', kcal: 610, fascia: 'Medio', ingredients: ['peperoni stufati frullati con ricotta', 'basilico', 'parmigiano'], active: true },
+            { id: 'd49', week: 10, name: 'Riso con pollo, funghi e zafferano', base: 'Riso', pastaShape: null, kcal: 590, fascia: 'Leggero', ingredients: ['riso ribe o basmati', 'bocconcini di pollo', 'funghi champignon', 'zafferano', 'parmigiano'], active: true },
+            { id: 'd50', week: 10, name: 'Fusilli con salmone, piselli e limone', base: 'Pasta', pastaShape: 'Fusilli', kcal: 650, fascia: 'Medio', ingredients: ['salmone fresco o affumicato', 'piselli', 'scorza di limone', 'pepe nero'], active: true }
+        ];
+
+        /**
+         * ==========================================
+         * STATO APPLICAZIONE
+         * ==========================================
+         */
+        let state = {
+            activeTab: 'plan', // 'plan' | 'saved' | 'shopping' | 'dishes'
+            mode: 'mixed', // 'mixed' | 'whole'
+            currentWholeWeek: 1,
+            dishes: JSON.parse(JSON.stringify(DEFAULT_DISHES)),
+            optAlternate: true,
+            optNoTwoRich: true,
+            plan: [], // 5 elementi: { dishId, locked, richDinner }
+            savedWeeks: [], // array di snapshot salvati
+            checkedShopping: {},
+            filterBase: 'Tutti',
+            filterWeek: 'Tutte',
+            filterStatus: 'Tutti',
+            dishSearch: ''
+        };
+
+        let undoAction = null;
+        let toastTimer = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.dishes) && parsed.dishes.length > 0) {
+                        state = { ...state, ...parsed };
+                        if (!Array.isArray(state.savedWeeks)) state.savedWeeks = [];
+                    }
+                }
+            } catch (err) {
+                console.error('Errore caricamento localStorage:', err);
+            }
+
+            if (!Array.isArray(state.plan) || state.plan.length !== 5) {
+                randomizeWeek(true);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Errore salvataggio localStorage:', err);
+            }
+        }
+
+        /**
+         * ==========================================
+         * UTILITÀ GENERALI & CLIPBOARD
+         * ==========================================
+         */
+        function getDish(id) {
+            return state.dishes.find(d => d.id === id);
+        }
+
+        function isRichDish(dish) {
+            return dish.fascia === 'Ricco' || dish.kcal >= 710;
+        }
+
+        function getDisplayIngredients(dish) {
+            const list = [...dish.ingredients];
+            if (dish.base === 'Pasta' && dish.pastaShape) {
+                const hasPasta = list.some(i => i.toLowerCase().includes(dish.pastaShape.toLowerCase()));
+                if (!hasPasta) list.unshift(`${dish.pastaShape} (80g)`);
+            }
+            return list;
+        }
+
+        function formatTodayIT() {
+            const d = new Date();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('Impossibile copiare negli appunti');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function scoreSequence(seq) {
+            let score = 0;
+            if (state.optAlternate) {
+                for (let i = 0; i < 3; i++) {
+                    if (seq[i].base === seq[i + 1].base && seq[i + 1].base === seq[i + 2].base) score -= 100;
+                }
+                for (let i = 0; i < 4; i++) {
+                    if (seq[i].base === seq[i + 1].base) score -= 25;
+                }
+                const uniqueBases = new Set(seq.map(d => d.base));
+                score += uniqueBases.size * 25;
+            }
+            if (state.optNoTwoRich) {
+                for (let i = 0; i < 4; i++) {
+                    if (isRichDish(seq[i]) && isRichDish(seq[i + 1])) score -= 120;
+                }
+            }
+            return score;
+        }
+
+        function computeAverageKcal(planSlots) {
+            let total = 0;
+            planSlots.forEach(slot => {
+                const dish = slot.dish || getDish(slot.dishId) || DEFAULT_DISHES[0];
+                const dinner = slot.richDinner ? DINNER_RICH_KCAL : DINNER_LIGHT_KCAL;
+                total += BREAKFAST_KCAL + dish.kcal + dinner;
+            });
+            return Math.round(total / 5);
+        }
+
+        /**
+         * ==========================================
+         * LOGICA PIANO SETTIMANALE
+         * ==========================================
+         */
+        function setMode(mode) {
+            state.mode = mode;
+            if (mode === 'whole') {
+                selectWholeWeek(state.currentWholeWeek || 1, true);
+            } else {
+                saveState();
+                renderAll();
+            }
+        }
+
+        function selectWholeWeek(weekNum, silent = false) {
+            state.currentWholeWeek = weekNum;
+            const weekDishes = state.dishes.filter(d => d.week === weekNum).slice(0, 5);
+            if (weekDishes.length < 5) {
+                showToast(`La Settimana ${weekNum} ha meno di 5 piatti disponibili`);
+                return;
+            }
+
+            state.plan = weekDishes.map((dish, i) => ({
+                dishId: dish.id,
+                locked: false,
+                richDinner: state.plan[i] ? state.plan[i].richDinner : false
+            }));
+
+            state.checkedShopping = {};
+            saveState();
+            renderAll();
+            if (!silent) showToast(`Caricata Settimana ${weekNum}`);
+        }
+
+        function randomizeWholeWeek() {
+            const availableWeeks = [];
+            for (let w = 1; w <= 10; w++) {
+                if (w !== state.currentWholeWeek && state.dishes.filter(d => d.week === w).length >= 5) {
+                    availableWeeks.push(w);
+                }
+            }
+            if (availableWeeks.length === 0) {
+                selectWholeWeek(state.currentWholeWeek || 1);
+                return;
+            }
+            const nextWeek = availableWeeks[Math.floor(Math.random() * availableWeeks.length)];
+            selectWholeWeek(nextWeek, false);
+        }
+
+        function randomizeWeek(isInitial = false) {
+            if (!isInitial && state.mode === 'whole') {
+                randomizeWholeWeek();
+                return;
+            }
+
+            const activePool = state.dishes.filter(d => d.active);
+            if (activePool.length < 5) {
+                showToast('Servono almeno 5 piatti attivi nella tab Pasti');
+                return;
+            }
+
+            const lockedSlots = state.plan.length === 5
+                ? state.plan.map(slot => (slot.locked && getDish(slot.dishId) && getDish(slot.dishId).active ? slot : null))
+                : [null, null, null, null, null];
+
+            const lockedIds = new Set(lockedSlots.filter(Boolean).map(s => s.dishId));
+            const availablePool = activePool.filter(d => !lockedIds.has(d.id));
+            const needed = lockedSlots.filter(s => s === null).length;
+
+            if (availablePool.length < needed) {
+                showToast('Non ci sono abbastanza piatti disponibili');
+                return;
+            }
+
+            let bestSeq = null;
+            let bestScore = -Infinity;
+
+            for (let attempt = 0; attempt < 70; attempt++) {
+                const shuffled = shuffle(availablePool);
+                let idx = 0;
+                const candidate = lockedSlots.map(slot => slot ? getDish(slot.dishId) : shuffled[idx++]);
+                const sc = scoreSequence(candidate);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestSeq = candidate;
+                }
+            }
+
+            state.plan = bestSeq.map((dish, i) => ({
+                dishId: dish.id,
+                locked: lockedSlots[i] ? true : false,
+                richDinner: state.plan[i] ? state.plan[i].richDinner : false
+            }));
+
+            state.checkedShopping = {};
+            saveState();
+            renderAll();
+            if (!isInitial) showToast('Nuova settimana generata!');
+        }
+
+        function swapDay(dayIndex) {
+            const currentIds = new Set(state.plan.map(s => s.dishId));
+            const candidates = state.dishes.filter(d => d.active && !currentIds.has(d.id));
+            if (candidates.length === 0) {
+                showToast('Nessun altro piatto attivo disponibile');
+                return;
+            }
+
+            let bestDish = candidates[0];
+            let bestScore = -Infinity;
+            shuffle(candidates).slice(0, 15).forEach(cand => {
+                const testSeq = state.plan.map((s, idx) => idx === dayIndex ? cand : getDish(s.dishId));
+                const sc = scoreSequence(testSeq);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestDish = cand;
+                }
+            });
+
+            state.plan[dayIndex].dishId = bestDish.id;
+            state.plan[dayIndex].locked = false;
+            saveState();
+            renderAll();
+        }
+
+        function excludeAndReplaceDay(dayIndex) {
+            const oldSlot = { ...state.plan[dayIndex] };
+            const oldDish = getDish(oldSlot.dishId);
+            if (!oldDish) return;
+
+            const currentIds = new Set(state.plan.map(s => s.dishId));
+            const candidates = state.dishes.filter(d => d.active && d.id !== oldDish.id && !currentIds.has(d.id));
+            if (candidates.length === 0) {
+                showToast('Non ci sono altri piatti attivi per sostituirlo');
+                return;
+            }
+
+            oldDish.active = false;
+            let bestDish = candidates[0];
+            let bestScore = -Infinity;
+            shuffle(candidates).slice(0, 15).forEach(cand => {
+                const testSeq = state.plan.map((s, idx) => idx === dayIndex ? cand : getDish(s.dishId));
+                const sc = scoreSequence(testSeq);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestDish = cand;
+                }
+            });
+
+            state.plan[dayIndex].dishId = bestDish.id;
+            state.plan[dayIndex].locked = false;
+            saveState();
+            renderAll();
+
+            showToast(`"${oldDish.name}" escluso e sostituito`, () => {
+                oldDish.active = true;
+                state.plan[dayIndex] = oldSlot;
+                saveState();
+                renderAll();
+                showToast(`"${oldDish.name}" ripristinato`);
+            });
+        }
+
+        function toggleLock(dayIndex) {
+            state.plan[dayIndex].locked = !state.plan[dayIndex].locked;
+            saveState();
+            renderDays();
+        }
+
+        function toggleDinner(dayIndex) {
+            state.plan[dayIndex].richDinner = !state.plan[dayIndex].richDinner;
+            saveState();
+            renderSummary();
+            renderDays();
+        }
+
+        function updatePastaShape(dishId, newShape) {
+            const dish = getDish(dishId);
+            if (!dish || dish.base !== 'Pasta') return;
+            dish.pastaShape = newShape;
+            saveState();
+            renderAll();
+        }
+
+        /**
+         * ==========================================
+         * SALVATAGGIO SETTIMANE, COPIA, .TXT & BACKUP JSON
+         * ==========================================
+         */
+        function openSaveModal() {
+            const input = document.getElementById('save-week-name');
+            input.value = `Settimana del ${formatTodayIT()}`;
+            document.getElementById('save-modal').classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeSaveModal() {
+            document.getElementById('save-modal').classList.add('hidden');
+        }
+
+        function buildCurrentSnapshot(customName) {
+            const daysSnapshot = state.plan.map((slot, idx) => {
+                const dish = getDish(slot.dishId) || DEFAULT_DISHES[0];
+                return {
+                    day: DAYS[idx],
+                    dishId: dish.id,
+                    name: dish.name,
+                    base: dish.base,
+                    pastaShape: dish.pastaShape || null,
+                    ingredients: [...dish.ingredients],
+                    kcal: dish.kcal,
+                    fascia: dish.fascia,
+                    richDinner: !!slot.richDinner
+                };
+            });
+
+            const avgKcal = computeAverageKcal(daysSnapshot.map(d => ({
+                dish: d,
+                richDinner: d.richDinner
+            })));
+
+            return {
+                id: 'sw_' + Date.now(),
+                name: customName.trim() || `Settimana del ${formatTodayIT()}`,
+                savedAt: new Date().toISOString(),
+                savedDateLabel: formatTodayIT(),
+                avgKcal,
+                days: daysSnapshot
+            };
+        }
+
+        function formatPlanText(title, daysArr, avgKcal) {
+            const lines = daysArr.map((d, i) => {
+                const shapeNote = d.base === 'Pasta' && d.pastaShape ? ` [${d.pastaShape}]` : '';
+                const dinnerNote = d.richDinner ? 'Cena ricca' : 'Cena leggera';
+                return `${DAYS[i]}: ${d.name}${shapeNote} (~${d.kcal} kcal | ${dinnerNote})`;
+            });
+            return `${title}\nMedia stimata: ~${avgKcal} kcal/giorno\n\n${lines.join('\n')}`;
+        }
+
+        function copyCurrentPlan() {
+            const snap = buildCurrentSnapshot(`Piano Pranzi (${formatTodayIT()})`);
+            const text = formatPlanText(snap.name, snap.days, snap.avgKcal);
+            copyTextToClipboard(text, 'Piano settimanale copiato negli appunti!');
+        }
+
+        function loadSavedWeek(savedId) {
+            const saved = state.savedWeeks.find(w => w.id === savedId);
+            if (!saved) return;
+
+            state.plan = saved.days.map(d => {
+                let existing = getDish(d.dishId);
+                if (!existing) {
+                    // Se il piatto era stato eliminato, lo ricreiamo nel pool
+                    existing = {
+                        id: d.dishId,
+                        week: null,
+                        name: d.name,
+                        base: d.base,
+                        pastaShape: d.pastaShape || null,
+                        kcal: d.kcal,
+                        fascia: d.fascia || 'Medio',
+                        ingredients: [...d.ingredients],
+                        active: true
+                    };
+                    state.dishes.unshift(existing);
+                } else if (d.base === 'Pasta' && d.pastaShape) {
+                    existing.pastaShape = d.pastaShape;
+                }
+                return {
+                    dishId: existing.id,
+                    locked: false,
+                    richDinner: !!d.richDinner
+                };
+            });
+
+            state.checkedShopping = {};
+            state.activeTab = 'plan';
+            saveState();
+            renderAll();
+            showToast(`"${saved.name}" caricata nel Piano!`);
+        }
+
+        function copySavedWeek(savedId) {
+            const saved = state.savedWeeks.find(w => w.id === savedId);
+            if (!saved) return;
+            const text = formatPlanText(saved.name, saved.days, saved.avgKcal);
+            copyTextToClipboard(text, `"${saved.name}" copiata negli appunti!`);
+        }
+
+        function downloadSavedWeekTxt(savedId) {
+            const saved = state.savedWeeks.find(w => w.id === savedId);
+            if (!saved) return;
+
+            const planText = formatPlanText(saved.name, saved.days, saved.avgKcal);
+            const shoppingText = buildShoppingTextFromDays(saved.days);
+            const fullText = `${planText}\n\n========================================\n\n${shoppingText}\n`;
+
+            const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeFile = saved.name.toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+            a.href = url;
+            a.download = `${safeFile || 'settimana_pranzi'}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File .txt scaricato!');
+        }
+
+        function deleteSavedWeek(savedId) {
+            const idx = state.savedWeeks.findIndex(w => w.id === savedId);
+            if (idx === -1) return;
+            const removed = state.savedWeeks[idx];
+            state.savedWeeks.splice(idx, 1);
+            saveState();
+            renderAll();
+
+            showToast(`"${removed.name}" eliminata`, () => {
+                state.savedWeeks.splice(idx, 0, removed);
+                saveState();
+                renderAll();
+                showToast(`"${removed.name}" ripristinata`);
+            });
+        }
+
+        function exportBackupJson() {
+            const payload = {
+                app: 'Randomizer Pranzi',
+                version: 4,
+                exportedAt: new Date().toISOString(),
+                savedWeeks: state.savedWeeks,
+                dishes: state.dishes,
+                plan: state.plan
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_randomizer_pranzi_${formatTodayIT().replace(/\//g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON esportato!');
+        }
+
+        function importBackupJson(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || (!Array.isArray(data.dishes) && !Array.isArray(data.savedWeeks))) {
+                        showToast('File di backup non valido');
+                        return;
+                    }
+                    if (Array.isArray(data.dishes) && data.dishes.length > 0) state.dishes = data.dishes;
+                    if (Array.isArray(data.savedWeeks)) state.savedWeeks = data.savedWeeks;
+                    if (Array.isArray(data.plan) && data.plan.length === 5) state.plan = data.plan;
+                    saveState();
+                    renderAll();
+                    showToast('Backup importato con successo!');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Errore nella lettura del file JSON');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * ==========================================
+         * NAVIGAZIONE TAB (DESKTOP + MOBILE)
+         * ==========================================
+         */
+        function switchTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            renderTabs();
+            if (tab === 'saved') renderSavedWeeks();
+            if (tab === 'shopping') renderShoppingList();
+            if (tab === 'dishes') renderDishesManager();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderTabs() {
+            const tabs = ['plan', 'saved', 'shopping', 'dishes'];
+            const savedCount = state.savedWeeks.length;
+            document.getElementById('dtab-saved-badge').textContent = savedCount;
+            document.getElementById('mtab-saved-badge').textContent = savedCount;
+
+            tabs.forEach(t => {
+                const dBtn = document.getElementById(`dtab-btn-${t}`);
+                const mBtn = document.getElementById(`mtab-btn-${t}`);
+                const panel = document.getElementById(`tab-${t}`);
+                const isActive = t === state.activeTab;
+
+                if (isActive) {
+                    dBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition bg-white text-emerald-700 shadow-sm inline-flex items-center gap-1.5';
+                    mBtn.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold transition bg-emerald-50 text-emerald-700';
+                    panel.classList.remove('hidden');
+                } else {
+                    dBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5';
+                    mBtn.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition text-slate-500 hover:text-slate-900';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        /**
+         * ==========================================
+         * RENDERING TAB 1: PIANO SETTIMANALE
+         * ==========================================
+         */
+        function getBaseBadgeClass(base) {
+            if (base === 'Pasta') return 'bg-orange-50 text-orange-700 border-orange-200';
+            if (base === 'Riso') return 'bg-sky-50 text-sky-700 border-sky-200';
+            return 'bg-violet-50 text-violet-700 border-violet-200';
+        }
+
+        function getFasciaBadgeClass(fascia) {
+            if (fascia === 'Leggero') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (fascia === 'Medio') return 'bg-amber-50 text-amber-700 border-amber-200';
+            return 'bg-rose-50 text-rose-700 border-rose-200';
+        }
+
+        function renderModeUI() {
+            const btnMixed = document.getElementById('mode-btn-mixed');
+            const btnWhole = document.getElementById('mode-btn-whole');
+            const wholeSelectWrap = document.getElementById('whole-week-selector-wrap');
+            const wholeSelect = document.getElementById('whole-week-select');
+            const mixedOpts = document.getElementById('mixed-options-wrap');
+            const wholeInfo = document.getElementById('whole-info-wrap');
+            const btnLabel = document.getElementById('btn-randomize-label');
+
+            if (state.mode === 'mixed') {
+                btnMixed.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-emerald-700 shadow-sm';
+                btnWhole.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+                wholeSelectWrap.classList.add('hidden');
+                wholeSelectWrap.classList.remove('flex');
+                mixedOpts.classList.remove('hidden');
+                wholeInfo.classList.add('hidden');
+                wholeInfo.classList.remove('flex');
+                btnLabel.textContent = 'Genera Settimana';
+            } else {
+                btnWhole.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-emerald-700 shadow-sm';
+                btnMixed.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+                wholeSelectWrap.classList.remove('hidden');
+                wholeSelectWrap.classList.add('flex');
+                wholeSelect.value = String(state.currentWholeWeek || 1);
+                mixedOpts.classList.add('hidden');
+                wholeInfo.classList.remove('hidden');
+                wholeInfo.classList.add('flex');
+                document.getElementById('whole-week-badge').textContent = `Settimana ${state.currentWholeWeek} attiva`;
+                btnLabel.textContent = 'Genera Settimana (1–10)';
+            }
+        }
+
+        function renderSummary() {
+            renderModeUI();
+            document.getElementById('opt-alternate').checked = state.optAlternate;
+            document.getElementById('opt-no-two-rich').checked = state.optNoTwoRich;
+
+            let totalWeek = 0;
+            let cPasta = 0, cRiso = 0, cCous = 0;
+
+            state.plan.forEach(slot => {
+                const dish = getDish(slot.dishId) || DEFAULT_DISHES[0];
+                const dinner = slot.richDinner ? DINNER_RICH_KCAL : DINNER_LIGHT_KCAL;
+                totalWeek += BREAKFAST_KCAL + dish.kcal + dinner;
+                if (dish.base === 'Pasta') cPasta++;
+                else if (dish.base === 'Riso') cRiso++;
+                else cCous++;
+            });
+
+            const avg = Math.round(totalWeek / 5);
+            const isOk = avg <= 1850;
+            const pct = Math.min(100, Math.round((avg / 2200) * 100));
+
+            document.getElementById('avg-kcal-value').textContent = avg;
+            document.getElementById('count-pasta').textContent = cPasta;
+            document.getElementById('count-riso').textContent = cRiso;
+            document.getElementById('count-cous').textContent = cCous;
+
+            const bar = document.getElementById('avg-progress-bar');
+            const badge = document.getElementById('avg-status-badge');
+            bar.style.width = `${pct}%`;
+
+            if (isOk) {
+                bar.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-700';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> In target`;
+            } else {
+                bar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> +${avg - TARGET_KCAL} kcal`;
+            }
+        }
+
+        function renderDays() {
+            const grid = document.getElementById('days-grid');
+            grid.innerHTML = '';
+
+            state.plan.forEach((slot, idx) => {
+                const dish = getDish(slot.dishId) || DEFAULT_DISHES[0];
+                const dinnerKcal = slot.richDinner ? DINNER_RICH_KCAL : DINNER_LIGHT_KCAL;
+                const dayTotal = BREAKFAST_KCAL + dish.kcal + dinnerKcal;
+                const isHigh = dayTotal > 1850;
+                const displayIngs = getDisplayIngredients(dish);
+
+                const card = document.createElement('article');
+                card.className = `bg-white border ${slot.locked ? 'border-emerald-500 ring-2 ring-emerald-500/15' : 'border-slate-200/90'} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3.5 transition hover:border-slate-300`;
+
+                const pastaSelectorHtml = dish.base === 'Pasta' ? `
+                    <div class="flex items-center justify-between gap-2 bg-orange-50/70 border border-orange-200/70 rounded-xl px-2.5 py-1.5">
+                        <span class="text-[11px] font-bold text-orange-800">Formato:</span>
+                        <select onchange="updatePastaShape('${dish.id}', this.value)" class="bg-white border border-orange-200 rounded-lg px-2 py-0.5 text-xs font-bold text-orange-900 focus:outline-none focus:ring-2 focus:ring-orange-400/40 cursor-pointer">
+                            ${PASTA_SHAPES.map(shape => `<option value="${shape}" ${dish.pastaShape === shape ? 'selected' : ''}>${shape}</option>`).join('')}
+                        </select>
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="space-y-2.5">
+                        <!-- Intestazione Giorno + 3 Azioni -->
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${DAYS[idx]}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="toggleLock(${idx})" title="${slot.locked ? 'Sblocca giorno' : 'Blocca giorno'}" class="p-1.5 rounded-lg transition ${slot.locked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500 hover:text-slate-800 hover:bg-slate-200'}">
+                                    ${slot.locked ? `
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    ` : `
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+                                    `}
+                                </button>
+                                <button onclick="swapDay(${idx})" title="Cambia solo questo giorno" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                </button>
+                                <button onclick="excludeAndReplaceDay(${idx})" title="Escludi pasto dal pool e sostituisci" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Badge Base, Kcal & Fascia -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getBaseBadgeClass(dish.base)}">${dish.base}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border bg-slate-100 text-slate-700 border-slate-200">~${dish.kcal} kcal</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getFasciaBadgeClass(dish.fascia)}">${dish.fascia}</span>
+                        </div>
+
+                        <!-- Selettore Formato Pasta -->
+                        ${pastaSelectorHtml}
+
+                        <!-- Nome Piatto -->
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${dish.name}</h3>
+
+                        <!-- Lista Ingredienti -->
+                        <p class="text-xs text-slate-500 leading-relaxed">${displayIngs.join(', ')}</p>
+                    </div>
+
+                    <!-- Footer: Toggle Cena & Totale Giorno -->
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <button onclick="toggleDinner(${idx})" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${slot.richDinner ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                            <span>${slot.richDinner ? 'Cena ricca' : 'Cena leggera'}</span>
+                            <span class="font-bold">~${dinnerKcal} kcal</span>
+                        </button>
+                        <div class="flex items-center justify-between text-xs px-1">
+                            <span class="text-slate-500 font-medium">Totale giornata</span>
+                            <span class="font-extrabold ${isHigh ? 'text-amber-600' : 'text-emerald-600'}">${dayTotal} kcal</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * ==========================================
+         * RENDERING TAB 2: SETTIMANE SALVATE
+         * ==========================================
+         */
+        function renderSavedWeeks() {
+            const list = document.getElementById('saved-weeks-list');
+            list.innerHTML = '';
+
+            if (state.savedWeeks.length === 0) {
+                list.innerHTML = `
+                    <div class="md:col-span-2 bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-2">
+                        <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">Nessuna settimana salvata</h3>
+                        <p class="text-xs text-slate-500 max-w-xs mx-auto">Genera un piano nella tab Piano e premi <strong>Salva settimana</strong> per conservarlo qui.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            state.savedWeeks.forEach(week => {
+                const isOk = week.avgKcal <= 1850;
+                const card = document.createElement('article');
+                card.className = 'bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4';
+
+                const daysListHtml = week.days.map((d, i) => `
+                    <li class="flex items-baseline justify-between gap-2 text-xs py-1 border-b border-slate-100 last:border-b-0">
+                        <div class="min-w-0">
+                            <span class="font-bold text-slate-400 uppercase mr-1.5">${DAYS[i].slice(0, 3)}</span>
+                            <span class="font-semibold text-slate-800">${d.name}</span>
+                            ${d.base === 'Pasta' && d.pastaShape ? `<span class="text-[11px] font-medium text-orange-700 ml-1">(${d.pastaShape})</span>` : ''}
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-500 shrink-0">~${d.kcal}</span>
+                    </li>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900 leading-snug">${week.name}</h3>
+                                <span class="text-xs text-slate-400">Salvata il ${week.savedDateLabel}</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold border shrink-0 ${isOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                                Media ~${week.avgKcal} kcal
+                            </span>
+                        </div>
+                        <ul class="bg-slate-50/70 border border-slate-100 rounded-xl px-3 py-1.5">
+                            ${daysListHtml}
+                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        <button onclick="loadSavedWeek('${week.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95">
+                            Carica
+                        </button>
+                        <button onclick="copySavedWeek('${week.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition active:scale-95">
+                            Copia
+                        </button>
+                        <button onclick="downloadSavedWeekTxt('${week.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition active:scale-95">
+                            Scarica .txt
+                        </button>
+                        <button onclick="deleteSavedWeek('${week.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition active:scale-95">
+                            Elimina
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        /**
+         * ==========================================
+         * RENDERING TAB 3: LISTA DELLA SPESA CATEGORIZZATA
+         * ==========================================
+         */
+        const SHOPPING_CATEGORIES = [
+            'Basi & Cereali',
+            'Proteine',
+            'Verdure & Ortaggi',
+            'Latticini & Formaggi',
+            'Dispensa & Condimenti'
+        ];
+
+        function isBaseIngredient(raw) {
+            const low = raw.toLowerCase();
+            if (low.includes('(80g)')) return true;
+            if (PASTA_SHAPES.some(s => low.startsWith(s.toLowerCase()))) return true;
+            if (low.startsWith('riso') || low.startsWith('cous cous') || low.startsWith('pasta')) return true;
+            return false;
+        }
+
+        function categorizeIngredient(name) {
+            const low = name.toLowerCase();
+
+            // Proteine
+            if (/(pollo|tacchino|manzo|macinato|salsiccia|pancetta|guanciale|prosciutto|speck|bresaola|tonno|salmone|sgombro|gamberett|vongol|cozz|calamar|pesce spada|uova|ceci|fagioli|lenticchi)/.test(low)) {
+                return 'Proteine';
+            }
+            // Latticini & Formaggi
+            if (/(parmigiano|grana|pecorino|mozzarella|feta|ricotta|stracciatella|emmental|yogurt|formaggio|panna)/.test(low)) {
+                return 'Latticini & Formaggi';
+            }
+            // Verdure & Ortaggi
+            if (/(zucchin|pomodorin|peperon|carot|cipoll|aglio|spinac|melanzan|pisell|broccol|cetriol|rucol|fagiolin|fungh|avocado|mais|soffritto|basilico|prezzemolo|rosmarino|limone|zenzero)/.test(low)) {
+                return 'Verdure & Ortaggi';
+            }
+            // Tutto il resto -> Dispensa & Condimenti
+            return 'Dispensa & Condimenti';
+        }
+
+        function buildShoppingGroupsFromDays(daysArr) {
+            const basesMap = new Map();
+            const catMaps = {
+                'Proteine': new Map(),
+                'Verdure & Ortaggi': new Map(),
+                'Latticini & Formaggi': new Map(),
+                'Dispensa & Condimenti': new Map()
+            };
+
+            daysArr.forEach(dish => {
+                let baseLabel = dish.base === 'Pasta' ? (dish.pastaShape || 'Pasta') : dish.base;
+                if (dish.base === 'Riso') {
+                    const risoIng = dish.ingredients.find(i => i.toLowerCase().includes('riso'));
+                    if (risoIng) baseLabel = risoIng.replace(/\s*\(80g\)/i, '').trim();
+                    baseLabel = baseLabel.charAt(0).toUpperCase() + baseLabel.slice(1);
+                }
+
+                const baseKey = 'base_' + baseLabel.toLowerCase();
+                if (basesMap.has(baseKey)) {
+                    basesMap.get(baseKey).portions++;
+                } else {
+                    basesMap.set(baseKey, { key: baseKey, name: baseLabel, portions: 1 });
+                }
+
+                dish.ingredients.forEach(raw => {
+                    const clean = raw.trim();
+                    if (!clean || isBaseIngredient(clean)) return;
+                    const cat = categorizeIngredient(clean);
+                    const key = 'ing_' + clean.toLowerCase();
+                    const targetMap = catMaps[cat];
+                    if (targetMap.has(key)) {
+                        targetMap.get(key).count++;
+                    } else {
+                        const label = clean.charAt(0).toUpperCase() + clean.slice(1);
+                        targetMap.set(key, { key, label, count: 1 });
+                    }
+                });
+            });
+
+            return {
+                'Basi & Cereali': Array.from(basesMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'it')),
+                'Proteine': Array.from(catMaps['Proteine'].values()).sort((a, b) => a.label.localeCompare(b.label, 'it')),
+                'Verdure & Ortaggi': Array.from(catMaps['Verdure & Ortaggi'].values()).sort((a, b) => a.label.localeCompare(b.label, 'it')),
+                'Latticini & Formaggi': Array.from(catMaps['Latticini & Formaggi'].values()).sort((a, b) => a.label.localeCompare(b.label, 'it')),
+                'Dispensa & Condimenti': Array.from(catMaps['Dispensa & Condimenti'].values()).sort((a, b) => a.label.localeCompare(b.label, 'it'))
+            };
+        }
+
+        function buildShoppingTextFromDays(daysArr) {
+            const groups = buildShoppingGroupsFromDays(daysArr);
+            const sections = [];
+
+            SHOPPING_CATEGORIES.forEach(cat => {
+                const items = groups[cat];
+                if (!items || items.length === 0) return;
+                const lines = items.map(item => {
+                    if (cat === 'Basi & Cereali') {
+                        return `- ${item.name} (${item.portions * 80}g - ${item.portions} ${item.portions === 1 ? 'porzione' : 'porzioni'})`;
+                    }
+                    return `- ${item.label}${item.count > 1 ? ` (x${item.count})` : ''}`;
+                });
+                sections.push(`${cat.toUpperCase()}:\n${lines.join('\n')}`);
+            });
+
+            return `LISTA DELLA SPESA (Pranzi Lun-Ven)\n\n${sections.join('\n\n')}`;
+        }
+
+        function renderShoppingList() {
+            const activeDays = state.plan.map(slot => getDish(slot.dishId) || DEFAULT_DISHES[0]);
+            const groups = buildShoppingGroupsFromDays(activeDays);
+            const container = document.getElementById('shopping-categories-container');
+            container.innerHTML = '';
+
+            SHOPPING_CATEGORIES.forEach(cat => {
+                const items = groups[cat];
+                if (!items || items.length === 0) return;
+
+                const section = document.createElement('div');
+                section.className = 'space-y-2.5';
+                section.innerHTML = `<h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">${cat}</h3>`;
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+
+                items.forEach(item => {
+                    const checked = !!state.checkedShopping[item.key];
+                    let label = item.label;
+                    let badge = null;
+
+                    if (cat === 'Basi & Cereali') {
+                        const grams = item.portions * 80;
+                        label = `${item.name} (${grams}g - ${item.portions} ${item.portions === 1 ? 'porzione' : 'porzioni'})`;
+                    } else if (item.count > 1) {
+                        badge = `x${item.count}`;
+                    }
+
+                    const row = document.createElement('label');
+                    row.className = `flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border cursor-pointer transition select-none ${checked ? 'bg-slate-50 border-slate-200/70 opacity-60' : 'bg-white border-slate-200 hover:border-emerald-300'}`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0">
+                            <span class="text-sm font-medium truncate ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">${label}</span>
+                        </div>
+                        ${badge ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">${badge}</span>` : ''}
+                    `;
+                    row.querySelector('input').addEventListener('change', (e) => {
+                        state.checkedShopping[item.key] = e.target.checked;
+                        saveState();
+                        renderShoppingList();
+                    });
+                    grid.appendChild(row);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        function copyShoppingList() {
+            const activeDays = state.plan.map(slot => getDish(slot.dishId) || DEFAULT_DISHES[0]);
+            const text = buildShoppingTextFromDays(activeDays);
+            copyTextToClipboard(text, 'Lista della spesa copiata negli appunti!');
+        }
+
+        /**
+         * ==========================================
+         * RENDERING TAB 4: GESTIONE PASTI
+         * ==========================================
+         */
+        function toggleDishActive(id) {
+            const dish = getDish(id);
+            if (!dish) return;
+            dish.active = !dish.active;
+            saveState();
+            renderDishesManager();
+        }
+
+        function deleteDish(id) {
+            const dish = getDish(id);
+            if (!dish) return;
+            const backupDishes = JSON.parse(JSON.stringify(state.dishes));
+            const backupPlan = JSON.parse(JSON.stringify(state.plan));
+
+            state.dishes = state.dishes.filter(d => d.id !== id);
+            state.plan.forEach((slot, idx) => {
+                if (slot.dishId === id) {
+                    const fallback = state.dishes.find(d => d.active && !state.plan.some(s => s.dishId === d.id)) || state.dishes[0];
+                    if (fallback) state.plan[idx].dishId = fallback.id;
+                }
+            });
+
+            saveState();
+            renderAll();
+            showToast(`"${dish.name}" eliminato`, () => {
+                state.dishes = backupDishes;
+                state.plan = backupPlan;
+                saveState();
+                renderAll();
+                showToast(`"${dish.name}" ripristinato`);
+            });
+        }
+
+        function renderDishesManager() {
+            document.getElementById('dishes-total-count').textContent = state.dishes.length;
+            document.getElementById('filter-base').value = state.filterBase;
+            document.getElementById('filter-week').value = state.filterWeek;
+            document.getElementById('filter-status').value = state.filterStatus;
+
+            const list = document.getElementById('dishes-list');
+            list.innerHTML = '';
+
+            const q = state.dishSearch.trim().toLowerCase();
+            const filtered = state.dishes.filter(d => {
+                if (state.filterBase !== 'Tutti' && d.base !== state.filterBase) return false;
+                if (state.filterStatus === 'Attivi' && !d.active) return false;
+                if (state.filterStatus === 'Esclusi' && d.active) return false;
+                if (state.filterWeek !== 'Tutte') {
+                    if (state.filterWeek === 'custom' && d.week !== null) return false;
+                    if (state.filterWeek !== 'custom' && String(d.week) !== state.filterWeek) return false;
+                }
+                if (q) {
+                    const inName = d.name.toLowerCase().includes(q);
+                    const inIng = d.ingredients.some(i => i.toLowerCase().includes(q));
+                    if (!inName && !inIng) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="md:col-span-2 text-center py-10 bg-white border border-slate-200 rounded-2xl text-sm text-slate-500">Nessun piatto trovato con i filtri selezionati.</div>`;
+                return;
+            }
+
+            filtered.forEach(dish => {
+                const isCustom = dish.week === null;
+                const weekLabel = isCustom ? 'Personalizzato' : `Sett. ${dish.week}`;
+                const item = document.createElement('div');
+                item.className = `bg-white border rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 transition ${dish.active ? 'border-slate-200/90' : 'border-slate-200/60 bg-slate-50/70 opacity-70'}`;
+
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${weekLabel}</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getBaseBadgeClass(dish.base)}">${dish.base}</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getFasciaBadgeClass(dish.fascia)}">~${dish.kcal} kcal • ${dish.fascia}</span>
+                                ${!dish.active ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700">Escluso</span>` : ''}
+                            </div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${dish.name}</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed">${getDisplayIngredients(dish).join(', ')}</p>
+                        </div>
+
+                        <button onclick="toggleDishActive('${dish.id}')" title="${dish.active ? 'Escludi dal pool' : 'Riattiva nel pool'}" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${dish.active ? 'bg-emerald-600' : 'bg-slate-300'}">
+                            <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${dish.active ? 'translate-x-5' : 'translate-x-0'}"></span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+                        ${dish.base === 'Pasta' ? `
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-orange-700">Formato:</span>
+                                <select onchange="updatePastaShape('${dish.id}', this.value)" class="bg-orange-50 border border-orange-200 rounded-lg px-2 py-1 text-xs font-bold text-orange-900 focus:outline-none cursor-pointer">
+                                    ${PASTA_SHAPES.map(s => `<option value="${s}" ${dish.pastaShape === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                            </div>
+                        ` : `<span class="text-xs text-slate-400">Porzione base 80g</span>`}
+
+                        ${isCustom ? `
+                            <button onclick="deleteDish('${dish.id}')" title="Elimina piatto personalizzato" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                Elimina
+                            </button>
+                        ` : `<span class="text-[11px] font-medium text-slate-400">Predefinito</span>`}
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        /**
+         * ==========================================
+         * TOAST & RENDER COMPLETO
+         * ==========================================
+         */
+        function showToast(msg, onUndo = null) {
+            const toast = document.getElementById('toast');
+            const undoBtn = document.getElementById('toast-undo-btn');
+            document.getElementById('toast-message').textContent = msg;
+
+            undoAction = onUndo;
+            if (onUndo) undoBtn.classList.remove('hidden');
+            else undoBtn.classList.add('hidden');
+
+            toast.classList.remove('translate-y-28', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-28', 'opacity-0');
+            }, onUndo ? 4500 : 2500);
+        }
+
+        function renderAll() {
+            renderTabs();
+            renderSummary();
+            renderDays();
+            renderSavedWeeks();
+            renderShoppingList();
+            renderDishesManager();
+        }
+
+        /**
+         * ==========================================
+         * EVENT LISTENERS
+         * ==========================================
+         */
+        document.getElementById('btn-randomize-all').addEventListener('click', () => randomizeWeek(false));
+        document.getElementById('btn-open-save-modal').addEventListener('click', openSaveModal);
+        document.getElementById('btn-copy-current-plan').addEventListener('click', copyCurrentPlan);
+
+        document.getElementById('save-week-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('save-week-name').value.trim();
+            const snapshot = buildCurrentSnapshot(name);
+            state.savedWeeks.unshift(snapshot);
+            saveState();
+            closeSaveModal();
+            renderAll();
+            showToast(`"${snapshot.name}" salvata nell'archivio!`);
+        });
+
+        document.getElementById('save-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'save-modal') closeSaveModal();
+        });
+
+        document.getElementById('opt-alternate').addEventListener('change', (e) => {
+            state.optAlternate = e.target.checked;
+            saveState();
+        });
+
+        document.getElementById('opt-no-two-rich').addEventListener('change', (e) => {
+            state.optNoTwoRich = e.target.checked;
+            saveState();
+        });
+
+        document.getElementById('toast-undo-btn').addEventListener('click', () => {
+            if (typeof undoAction === 'function') {
+                const fn = undoAction;
+                undoAction = null;
+                fn();
+            }
+        });
+
+        // Backup JSON
+        document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) importBackupJson(file);
+            e.target.value = '';
+        });
+
+        // Form aggiungi piatto
+        const addForm = document.getElementById('add-dish-form');
+        document.getElementById('btn-toggle-add-form').addEventListener('click', () => addForm.classList.toggle('hidden'));
+        document.getElementById('btn-cancel-add').addEventListener('click', () => addForm.classList.add('hidden'));
+
+        document.getElementById('new-base').addEventListener('change', (e) => {
+            const wrap = document.getElementById('new-pasta-shape-wrap');
+            if (e.target.value === 'Pasta') wrap.classList.remove('hidden');
+            else wrap.classList.add('hidden');
+        });
+
+        addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('new-name').value.trim();
+            const base = document.getElementById('new-base').value;
+            const pastaShape = base === 'Pasta' ? document.getElementById('new-pasta-shape').value : null;
+            const kcal = parseInt(document.getElementById('new-kcal').value, 10) || 600;
+            const fascia = document.getElementById('new-fascia').value;
+            const rawIngs = document.getElementById('new-ingredients').value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (!name || rawIngs.length === 0) return;
+
+            const newDish = {
+                id: 'custom_' + Date.now(),
+                week: null,
+                name,
+                base,
+                pastaShape,
+                kcal,
+                fascia,
+                ingredients: rawIngs,
+                active: true
+            };
+
+            state.dishes.unshift(newDish);
+            saveState();
+            renderAll();
+            addForm.reset();
+            document.getElementById('new-kcal').value = 600;
+            document.getElementById('new-pasta-shape-wrap').classList.remove('hidden');
+            addForm.classList.add('hidden');
+            showToast(`"${name}" aggiunto al pool!`);
+        });
+
+        // Filtri e ricerca in Gestione Pasti
+        document.getElementById('dish-search').addEventListener('input', (e) => {
+            state.dishSearch = e.target.value;
+            renderDishesManager();
+        });
+        document.getElementById('filter-base').addEventListener('change', (e) => {
+            state.filterBase = e.target.value;
+            renderDishesManager();
+        });
+        document.getElementById('filter-week').addEventListener('change', (e) => {
+            state.filterWeek = e.target.value;
+            renderDishesManager();
+        });
+        document.getElementById('filter-status').addEventListener('change', (e) => {
+            state.filterStatus = e.target.value;
+            renderDishesManager();
+        });
+
+        // Lista della spesa
+        document.getElementById('btn-copy-list').addEventListener('click', copyShoppingList);
+        document.getElementById('btn-clear-checks').addEventListener('click', () => {
+            state.checkedShopping = {};
+            saveState();
+            renderShoppingList();
+            showToast('Spunte azzerate');
+        });
+
+        // Ripristina 50 piatti predefiniti (conferma inline)
+        document.getElementById('btn-reset-ask').addEventListener('click', () => {
+            document.getElementById('btn-reset-ask').classList.add('hidden');
+            document.getElementById('reset-confirm-box').classList.remove('hidden');
+            document.getElementById('reset-confirm-box').classList.add('flex');
+        });
+        document.getElementById('btn-reset-no').addEventListener('click', () => {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+            document.getElementById('reset-confirm-box').classList.remove('flex');
+            document.getElementById('btn-reset-ask').classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-yes').addEventListener('click', () => {
+            state.dishes = JSON.parse(JSON.stringify(DEFAULT_DISHES));
+            state.mode = 'mixed';
+            state.currentWholeWeek = 1;
+            state.optAlternate = true;
+            state.optNoTwoRich = true;
+            state.plan = [];
+            state.checkedShopping = {};
+            state.filterBase = 'Tutti';
+            state.filterWeek = 'Tutte';
+            state.filterStatus = 'Tutti';
+            state.dishSearch = '';
+            document.getElementById('dish-search').value = '';
+            randomizeWeek(true);
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+            document.getElementById('reset-confirm-box').classList.remove('flex');
+            document.getElementById('btn-reset-ask').classList.remove('hidden');
+            showToast('Ripristinati i 50 piatti predefiniti');
+        });
+
+        // Avvio
+        loadState();
+        renderAll();
+    </script>
+</body>
+</html>
